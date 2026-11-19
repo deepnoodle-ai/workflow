@@ -45,48 +45,36 @@ type decisionCall struct {
 // decisionFunctions answer decide and choose from the saved answers in
 // ctx. route puts them there; Load rejects the calls anywhere else. decide
 // is the probability of yes; choose is one of its options, so a switch on
-// it must handle each.
+// it must handle each. risor.Func converts the arguments; the signatures
+// are written out, because choose's result has its options' type, which
+// Go cannot say, and neither is marked to fail (Go's error result would
+// mark it): only a mistake of the engine leaves a call without an answer.
 var decisionFunctions = []risor.Decl{
-	risor.Function{
-		Name: fnDecide,
-		Type: "(question: string, subject: any) => float",
-		Impl: func(c *risor.Call, args []any) (any, error) {
-			return answer(c.Context(), fnDecide, args)
-		},
-	},
-	risor.Function{
-		Name: fnChoose,
-		Type: "(question: string, subject: any, options: T[]) => T",
-		Impl: func(c *risor.Call, args []any) (any, error) {
-			return answer(c.Context(), fnChoose, args)
-		},
-	},
+	signature("(question: string, subject: any) => float", risor.Func(fnDecide,
+		func(ctx context.Context, question string, subject any) (any, error) {
+			return answer(ctx, fnDecide, question, subject, nil)
+		})),
+	signature("(question: string, subject: any, options: T[]) => T", risor.Func(fnChoose,
+		func(ctx context.Context, question string, subject any, options []string) (any, error) {
+			return answer(ctx, fnChoose, question, subject, options)
+		})),
+}
+
+// signature gives a function from risor.Func a signature in place of the
+// one derived from its Go type.
+func signature(sig string, f risor.Function) risor.Function {
+	f.Type = sig
+	return f
 }
 
 type answersKey struct{}
 
-func answer(ctx context.Context, fn string, args []any) (any, error) {
+func answer(ctx context.Context, fn, question string, subject any, options []string) (any, error) {
 	d, _ := ctx.Value(answersKey{}).(*decisionState)
 	if d == nil {
 		return nil, fmt.Errorf("%s can only be used in next: when or switch", fn)
 	}
-	want := 2
-	if fn == fnChoose {
-		want = 3
-	}
-	if len(args) != want {
-		return nil, fmt.Errorf("%s: got %d arguments, want %d", fn, len(args), want)
-	}
-	question, _ := args[0].(string)
-	var options []string
-	if fn == fnChoose {
-		list, _ := args[2].([]any)
-		for _, o := range list {
-			s, _ := o.(string)
-			options = append(options, s)
-		}
-	}
-	text, err := subjectText(args[1])
+	text, err := subjectText(subject)
 	if err != nil {
 		return nil, err
 	}
