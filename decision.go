@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	risor "github.com/deepnoodle-ai/risor/v3"
+	risor "github.com/deepnoodle-ai/risor/go/v3"
 )
 
 // KindDecision is the step kind of the jobs that answer decisions: the
@@ -127,7 +127,7 @@ func (s *Step) compileDecisions(p *problems) {
 		if prog == nil {
 			return
 		}
-		for _, c := range prog.x.Calls(fnDecide, fnChoose) {
+		for _, c := range calls(prog.x, fnDecide, fnChoose) {
 			call, msg := newDecisionCall(prog.src, c)
 			if msg != "" {
 				p.add(s.Name, "%s: %s", where, msg)
@@ -157,14 +157,12 @@ func newDecisionCall(src string, c risor.CallSite) (decisionCall, string) {
 	}
 	call := decisionCall{fn: c.Name}
 
-	v, _ := c.Args[0].Literal()
-	call.question, _ = v.(string)
+	call.question, _ = c.Args[0].Analyze().Literal.(string)
 	if call.question == "" {
 		return decisionCall{}, c.Name + ": the question must be a string literal"
 	}
 	if c.Name == fnChoose {
-		v, _ := c.Args[2].Literal()
-		list, _ := v.([]any)
+		list, _ := c.Args[2].Analyze().Literal.([]any)
 		for _, o := range list {
 			s, ok := o.(string)
 			if !ok || s == "" || slices.Contains(call.options, s) {
@@ -178,7 +176,7 @@ func newDecisionCall(src string, c risor.CallSite) (decisionCall, string) {
 				"choose: the options must be a list of at least two distinct, non-empty string literals"
 		}
 	}
-	if len(c.Args[1].Calls(fnDecide, fnChoose)) > 0 {
+	if len(calls(c.Args[1], fnDecide, fnChoose)) > 0 {
 		return decisionCall{}, c.Name + ": the subject cannot ask another decision"
 	}
 	// The argument's spans, which diagnostics carry, are in the whole text.

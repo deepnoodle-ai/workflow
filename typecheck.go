@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	risor "github.com/deepnoodle-ai/risor/v3"
+	risor "github.com/deepnoodle-ai/risor/go/v3"
 )
 
 // KindSchemas is an optional interface for [Kinds]. A host that knows what
@@ -644,8 +644,8 @@ func (s *Step) mayEnd() bool {
 // reads are the ones Apply binds.
 func check(prog *program, env map[string]risor.Type, facts settled, edge bool) (risor.Type, []string) {
 	if !edge {
-		if calls := prog.x.Calls(fnDecide, fnChoose); len(calls) > 0 {
-			return risor.TypeAny, []string{calls[0].Name + " can only be used in next: when or switch"}
+		if cs := calls(prog.x, fnDecide, fnChoose); len(cs) > 0 {
+			return risor.TypeAny, []string{cs[0].Name + " can only be used in next: when or switch"}
 		}
 	}
 	base := baseEnv
@@ -675,13 +675,13 @@ func check(prog *program, env map[string]risor.Type, facts settled, edge bool) (
 	if err != nil {
 		return risor.TypeAny, []string{err.Error()}
 	}
-	compiled, res, err := renv.CheckCompile(prog.x)
+	compiled, err := renv.Compile(prog.x)
 	if err != nil {
 		var re *risor.Error
 		if !errors.As(err, &re) {
 			return risor.TypeAny, []string{err.Error()}
 		}
-		refs := prog.x.Refs()
+		refs := prog.x.Analyze().Refs
 		msgs := make([]string, len(re.Diagnostics))
 		for i, d := range re.Diagnostics {
 			msgs[i] = checkText(prog.src, d, env, refs)
@@ -689,7 +689,7 @@ func check(prog *program, env map[string]risor.Type, facts settled, edge bool) (
 		return risor.TypeAny, msgs
 	}
 	prog.p = compiled
-	return res.ResultType, nil
+	return compiled.CheckResult().Type, nil
 }
 
 // isBool reports whether t is exactly bool: never null, one kind.
@@ -743,7 +743,7 @@ func (t *typer) step(s *Step) {
 		switch {
 		case len(problems) > 0:
 		case (typ.Kind() == risor.KindFloat || typ.Kind() == risor.KindInt) &&
-			len(prog.x.Calls(fnDecide)) > 0:
+			len(calls(prog.x, fnDecide)) > 0:
 			t.p.add(s.Name, "%s: decide returns the probability of yes (0 to 1); compare it, "+
 				"for example decide(...) > 0.8", where)
 		case !isAny(typ) && !isBool(typ):

@@ -226,11 +226,11 @@ Expressions are [Risor](https://github.com/deepnoodle-ai/risor) v3, which
 is not released yet: `go.mod` replaces its module with `../risor/go`, so
 clone the Risor repository beside this checkout. CI checks out the commit
 named in `.github/workflows/test.yml`. Locally, check out that commit for
-the combination CI tests, or the `v3` branch to follow Risor's development:
+the combination CI tests, or Risor's `main` to follow its development:
 
 ```sh
 git clone https://github.com/deepnoodle-ai/risor ../risor
-git -C ../risor checkout <the commit in .github/workflows/test.yml>   # or: v3
+git -C ../risor checkout <the commit in .github/workflows/test.yml>   # or: main
 ```
 
 ```sh

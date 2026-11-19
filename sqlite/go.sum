@@ -1,5 +1,5 @@
-github.com/deepnoodle-ai/wonton v0.12.0 h1:+nsK8vh/oZbtD0Nakc2wo7PhCftEi7dFEM66KzTRj7k=
-github.com/deepnoodle-ai/wonton v0.12.0/go.mod h1:jTr/Xl7Ll4WOqMB8dlEQ1FJL8Wohq/rulpY6qDVOEbA=
+github.com/deepnoodle-ai/wonton v0.14.0 h1:RjAfNl8i/fxmmC69LLB5EY0EkDZUMC6HM61otjPOpiI=
+github.com/deepnoodle-ai/wonton v0.14.0/go.mod h1:jTr/Xl7Ll4WOqMB8dlEQ1FJL8Wohq/rulpY6qDVOEbA=
 github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=
 github.com/dustin/go-humanize v1.1.0/go.mod h1:hc1CvRkJMsgxqjmjMQF3QNRAZBwY8AXBAzKYoSX9sFI=
 github.com/google/go-cmp v0.7.0 h1:wk8382ETsv4JYUZwIsn6YpYiWiBsYLSJiTsyBybVuN8=

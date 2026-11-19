@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	risor "github.com/deepnoodle-ai/risor/v3"
+	risor "github.com/deepnoodle-ai/risor/go/v3"
 )
 
 // Schema is the subset of JSON Schema the library uses to type a run's

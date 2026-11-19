@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	risor "github.com/deepnoodle-ai/risor/v3"
+	risor "github.com/deepnoodle-ai/risor/go/v3"
 )
 
 // Expressions are Risor v3 programs. Load parses each one, types it against
@@ -16,7 +16,7 @@ import (
 // fails deterministically instead of stalling a transaction. They are
 // Risor's defaults, written out: steps and allocation units are counted
 // exactly, the same in every Risor implementation.
-var exprLimits = risor.Limits{Steps: 1_000_000, Alloc: 1_000_000, Depth: 200}
+var exprLimits = risor.Limits{Steps: 1_000_000, Allocation: 1_000_000, Depth: 200}
 
 // concat(a, b, ...) joins lists. Null arguments are skipped.
 var concatFunction = risor.Function{
@@ -139,7 +139,18 @@ func (p *program) evalCtx(ctx context.Context, env map[string]any) (any, error) 
 }
 
 // names are the names the program reads.
-func (p *program) names() []string { return p.x.Names() }
+func (p *program) names() []string { return p.x.Analyze().Names }
+
+// calls are the program's calls of the functions named, in source order.
+func calls(x *risor.Expr, names ...string) []risor.CallSite {
+	var out []risor.CallSite
+	for _, c := range x.Analyze().Calls {
+		if slices.Contains(names, c.Name) {
+			out = append(out, c)
+		}
+	}
+	return out
+}
 
 // compile compiles the program against env. Load has checked it.
 func (p *program) compile(env *risor.Env) error {
@@ -192,18 +203,19 @@ func compileTemplate(v any) (*template, error) {
 		// expression's type. Any literal text, even whitespace, makes it
 		// a string, except one trailing "\n": a YAML | block adds it, and
 		// a list must not quietly become text. "\r\n" and "\n\n" stay text.
-		if x := tm.Single(); x != nil {
+		if tm.IsSingle() {
+			x := tm.Program(risor.ModeValue)
 			return &template{kind: tmplSingle, prog: &program{src: t, x: x}}, nil
 		}
 		if body, ok := strings.CutSuffix(t, "\n"); ok && !strings.HasSuffix(body, "\n") &&
 			!strings.HasSuffix(body, "\r") {
-			if bt, err := risor.ParseTemplate(body); err == nil {
-				if x := bt.Single(); x != nil {
-					return &template{kind: tmplSingle, prog: &program{src: body, x: x}}, nil
-				}
+			if bt, err := risor.ParseTemplate(body); err == nil && bt.IsSingle() {
+				x := bt.Program(risor.ModeValue)
+				return &template{kind: tmplSingle, prog: &program{src: body, x: x}}, nil
 			}
 		}
-		return &template{kind: tmplText, prog: &program{src: t, x: tm.Expr()}}, nil
+		x := tm.Program(risor.ModeString)
+		return &template{kind: tmplText, prog: &program{src: t, x: x}}, nil
 	case map[string]any:
 		out := &template{kind: tmplObject, obj: make(map[string]*template, len(t))}
 		for k, v := range t {

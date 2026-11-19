@@ -29,7 +29,7 @@ jobs:
       - name: Risor v3, beside this checkout
         run: |
           git clone --quiet https://github.com/deepnoodle-ai/risor ../risor
-          git -C ../risor checkout --quiet f246e32168177f663f6b3a0efb57e95e938f07ea
+          git -C ../risor checkout --quiet 942887725a87f26bf816187594f2eb3b91d69777
 
       - uses: actions/setup-go@v5
         with:
@@ -76,7 +76,7 @@ jobs:
       - name: Risor v3, beside this checkout
         run: |
           git clone --quiet https://github.com/deepnoodle-ai/risor ../risor
-          git -C ../risor checkout --quiet f246e32168177f663f6b3a0efb57e95e938f07ea
+          git -C ../risor checkout --quiet 942887725a87f26bf816187594f2eb3b91d69777
 
       - uses: actions/setup-go@v5
         with:

@@ -50,10 +50,11 @@ graph never changes: generated work runs as a child run.
 
 ## Types: static and runtime must agree
 
-- Expressions are Risor v3 (`expr.go`); its module is replaced with
-  `../risor/go`, a checkout of the Risor repository's `v3` branch beside
-  this one. `typecheck.go` types every expression with Risor's checker
-  (`CheckCompile`, types from Risor's type API; schemas through its JSON
+- Expressions are Risor v3 (`expr.go`); its module,
+  `github.com/deepnoodle-ai/risor/go/v3`, is replaced with `../risor/go`,
+  a checkout of the Risor repository (v3 is its `main`) beside this one.
+  `typecheck.go` types every expression with Risor's checker
+  (`Compile`, types from Risor's type API; schemas through its JSON
   Schema mapping). `computeFacts` decides which step reads may be null,
   and its clauses of alternatives become Risor host facts (`SomeNotNull`).
   Runtime matches it: a step name is null in the env until settled, and
