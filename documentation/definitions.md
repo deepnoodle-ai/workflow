@@ -374,10 +374,14 @@ Field names may be any word, reserved ones included: `error.type`,
 
 **Values that may be null** ([Types](#types) says which) are read with
 `a?.b`, which is null when `a` is null instead of failing, or given a
-fallback with `a ?? b`, which is `b` when `a` is null. `try { expr } catch
-{ fallback }` gives `fallback` when `expr` fails at run time (a missing
-field, an index out of range, a failed conversion). The type checker's
-"may be null" error suggests `?.` or `??`.
+fallback with `a ?? b`, which is `b` when `a` is null. **A field that may
+be missing** takes a fallback the same way: `a.b ?? "none"` is `"none"`
+when `a` has no key `b`, as when `b` is null. Only the read just before
+`??` is forgiven: `a.b.c ?? "none"` still fails when `a` has no `b`, and a
+field that no schema allows is still an error. `try { expr } catch
+{ fallback }` gives `fallback` when `expr` fails at run time (an index out
+of range, a failed conversion). The type checker's "may be null" error
+suggests `?.` or `??`; a "may be absent" error is answered by `??`.
 
 `??` does not mix with `||`, `&&` or comparisons without parentheses:
 write `(a ?? 0) > 1`. `if` and `try` are whole expressions: in an operand,
@@ -812,7 +816,8 @@ ends the path, or a catch may still be null.
 A step's value on the paths only its `catch` leads to is `{error: {type,
 message}}`, so a handler step reads `charge.error.message` directly. Where
 a catch and a normal edge both lead, the value is either, so a field only
-one of them has may be absent: read it with `?.` (`a?.error`, `a?.id`).
+one of them has may be absent: read it with `?.` (`a?.error`, `a?.id`), or
+give it a fallback (`a.id ?? ""`).
 The same holds for any value that is one of several object shapes, such as
 `a ?? b` over steps with different schemas, or the items of an
 `each` with `continue_on_error`. A step's own `next` and `switch` run only
@@ -846,7 +851,8 @@ review; each is now rejected by `Load` or runs cleanly. Its
   an `input:` schema, and the undeclared fields of an object schema with no
   `properties` or with `additionalProperties: true` are unchecked, and so
   is everything read from them. `b.k` on an untyped `b` validates and can
-  fail with a missing key or a null.
+  fail with a missing key or a null; `b.k ?? fallback` cannot fail on a
+  missing `k`.
 - **Values, not types.** A list index can be out of range (`a.items[0]` on
   an empty list fails), and functions can reject a value of the right kind
   (`int("abc")`, `1 / n` with `n` zero). Check the value first
@@ -896,7 +902,7 @@ default or null):
 | `{type: array, items: T}` | `T[]` | `items` absent: a list of unchecked values |
 | `{type: object}` | `map<any>` | kind and null are checked, its fields are unchecked |
 | `{type: object, properties: ...}` | an exact record | only declared properties; one not in `required` and without a `default` may be null |
-| `additionalProperties: S` | a record whose other fields are `S` | an undeclared field may be absent: read it with `?.` |
+| `additionalProperties: S` | a record whose other fields are `S` | an undeclared field may be absent: read it with `??` (`a.k ?? 0`) or `?.` |
 | `additionalProperties: false`, no properties | `{}` | no fields to read |
 
 A required property must be present and not nil unless its schema allows

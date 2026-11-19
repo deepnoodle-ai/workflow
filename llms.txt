@@ -339,8 +339,10 @@ Types: Load type-checks every expression (Risor's checker) against
 the input schema, step output schemas (or KindSchemas), inferred
 set/expr types, item/index, error. A step not settled on every path to the reader
 may be null (the error says "may be null here; use ?. or ??"): read
-it with a?.f or a ?? fallback; try { a.f } catch { fallback } catches a
-run-time failure. a ?? b over alternatives one of which must have run
+it with a?.f or a ?? fallback. a.f ?? fallback also gives fallback when
+a has no key f (answers "may be absent"; only the read just before ??;
+a field no type allows is still an error). try { x } catch { fallback }
+catches a run-time failure. a ?? b over alternatives one of which must have run
 (and none of which settles as null) is not null. Expression language: Risor v3
 (spec/core in github.com/deepnoodle-ai/risor, branch main).
 outputs see a step as certain if no completing run can skip it. On paths only a catch leads to, the step's
@@ -362,10 +364,10 @@ dropped from the input, step outputs and run outputs), non-required without a de
 with a default = never nil; default (checked against its schema at Load)
 fills an absent or nil property of the input and of step outputs; $ref
 takes only description and default beside it; additionalProperties
-schema = open with that field type (read with ?.). Ref cycles (alias or
+schema = open with that field type (read with ?? or ?.). Ref cycles (alias or
 recursive) are rejected; inlined schemas are limited to 10000 nodes.
 Outside the promise: untyped values (no schema, {}, input without an
-input schema), list index out of range,
+input schema; b.k ?? x does not fail on a missing k), list index out of range,
 value errors (int("abc"), 1/0), number->integer and string->enum params
 (checked at dispatch: invalid_params).
 Runtime: input validated at Start (ErrInvalidInput), params at dispatch

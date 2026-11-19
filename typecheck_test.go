@@ -186,6 +186,56 @@ func TestCoalesceCoversAlternatives(t *testing.T) {
 	}
 }
 
+// `a.f ?? fallback` reads a field that may be absent: the fallback when the
+// key is missing, as when it is null. Load accepts it where the plain read
+// `a.f` may be absent, and a field no type allows is still a typo.
+func TestCoalesceReadsAMissingField(t *testing.T) {
+	doc := `{"steps": [
+	  {"name": "a", "action": "x", "output": {"type": "object", "additionalProperties": {"type": "string"}},
+	   "match": "all", "next": [{"step": "page", "when": "input.urgent ?? false"}, {"step": "b"}]},
+	  {"name": "page", "action": "x"},
+	  {"name": "b", "action": "x", "with": {"note": "%s"}}]}`
+	with := func(v string) string { return strings.Replace(doc, "%s", v, 1) }
+	require.Contains(t, problemsFor(t, with(`${{ a.note }}`), testKinds),
+		`b: with: `+"`note`"+`: field "note" may be absent`)
+	typo := `{"steps": [
+	  {"name": "a", "action": "x", "output": {"type": "object", "properties": {"note": {"type": "string"}}}, "next": ["b"]},
+	  {"name": "b", "action": "x", "with": {"note": "${{ a.nite ?? \"none\" }}"}}]}`
+	require.Contains(t, problemsFor(t, typo, testKinds), `(did you mean "note"?)`)
+
+	// input has no schema, so input.urgent is unchecked: before ??
+	// read absent keys, it failed the run when the key was missing.
+	def := mustLoad(t, with(`${{ a.note ?? \"none\" }}`))
+	for _, c := range []struct {
+		input  map[string]any
+		output map[string]any
+		note   string
+		page   bool
+	}{
+		{map[string]any{}, map[string]any{}, "none", false},
+		{map[string]any{"urgent": true}, map[string]any{"note": "hi"}, "hi", true},
+	} {
+		var note any
+		paged := false
+		h := newHost(t, def, func(cmd Command) result {
+			switch cmd.Step {
+			case "a":
+				return ok(c.output)
+			case "b":
+				note = cmd.Params["note"]
+			case "page":
+				paged = true
+			}
+			return ok(nil)
+		})
+		h.start(c.input)
+		h.runToEnd(nil)
+		require.Equal(t, StatusCompleted, h.st.Status, h.st.Error)
+		require.Equal(t, c.note, note)
+		require.Equal(t, c.page, paged)
+	}
+}
+
 // A default fills a nil property too, so a nullable property with a
 // default is never nil, required or not.
 func TestNullablePropertyWithDefaultIsNeverNil(t *testing.T) {
