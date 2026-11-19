@@ -381,7 +381,7 @@ when `a` has no key `b`, as when `b` is null. Only the read just before
 field that no schema allows is still an error. `try { expr } catch
 { fallback }` gives `fallback` when `expr` fails at run time (an index out
 of range, a failed conversion). The type checker's "may be null" error
-suggests `?.` or `??`; a "may be absent" error is answered by `??`.
+is answered by `?.` or `??`, and its "may be absent" error by `??`.
 
 `??` does not mix with `||`, `&&` or comparisons without parentheses:
 write `(a ?? 0) > 1`. `if` and `try` are whole expressions: in an operand,

@@ -338,7 +338,7 @@ timeout, max_visits, approval, layout, join, set, expr, sleep, wait.
 Types: Load type-checks every expression (Risor's checker) against
 the input schema, step output schemas (or KindSchemas), inferred
 set/expr types, item/index, error. A step not settled on every path to the reader
-may be null (the error says "may be null here; use ?. or ??"): read
+may be null (the error says "a may be null; its type is T | null"): read
 it with a?.f or a ?? fallback. a.f ?? fallback also gives fallback when
 a has no key f (answers "may be absent"; only the read just before ??;
 a field no type allows is still an error). try { x } catch { fallback }
