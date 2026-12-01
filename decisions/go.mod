@@ -7,6 +7,6 @@ require (
 	github.com/deepnoodle-ai/workflow v0.1.0
 )
 
-require github.com/deepnoodle-ai/risor/go/v3 v3.0.0-rc.1 // indirect
+require github.com/deepnoodle-ai/risor/go/v3 v3.0.0-rc.2 // indirect
 
 replace github.com/deepnoodle-ai/workflow => ../

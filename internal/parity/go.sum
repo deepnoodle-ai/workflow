@@ -1,8 +1,8 @@
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/davecgh/go-spew v1.1.1 h1:vj9j/u1bqnvCEfJOwUhtlOARqs3+rkHYY13jYWTU97c=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
-github.com/deepnoodle-ai/risor/go/v3 v3.0.0-rc.1 h1:it1vUGnk65URvY9+6CGvljfJU382C1NNsEKDv4gOLbY=
-github.com/deepnoodle-ai/risor/go/v3 v3.0.0-rc.1/go.mod h1:B+ot700yblZynZyEdPM5aWpEBdQtsVQvykWg9FoImpI=
+github.com/deepnoodle-ai/risor/go/v3 v3.0.0-rc.2 h1:+HgaaSlzSlNacNIaEPDF5mGlz7lhFNbc/dCQT8ta7e0=
+github.com/deepnoodle-ai/risor/go/v3 v3.0.0-rc.2/go.mod h1:B+ot700yblZynZyEdPM5aWpEBdQtsVQvykWg9FoImpI=
 github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=
 github.com/dustin/go-humanize v1.1.0/go.mod h1:hc1CvRkJMsgxqjmjMQF3QNRAZBwY8AXBAzKYoSX9sFI=
 github.com/google/uuid v1.6.0 h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=

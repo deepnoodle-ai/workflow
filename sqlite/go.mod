@@ -9,7 +9,7 @@ require (
 )
 
 require (
-	github.com/deepnoodle-ai/risor/go/v3 v3.0.0-rc.1 // indirect
+	github.com/deepnoodle-ai/risor/go/v3 v3.0.0-rc.2 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
