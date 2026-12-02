@@ -50,7 +50,7 @@ func revise(def []byte, problems []workflow.Problem) []byte {
 				[]byte(`"join": ["draft"]`), 1)
 			def = bytes.Replace(def, []byte(`"body": "${{ draft.body }}"`),
 				[]byte(`"body": "${{ draft.body }}", "incident": "${{ page_oncall.incident }}"`), 1)
-		case strings.Contains(p.Message, "use ?."):
+		case strings.Contains(p.Message, "page_oncall may be null"):
 			old, fixed := []byte(`page_oncall.incident`), []byte(`page_oncall?.incident`)
 			def = bytes.Replace(def, old, fixed, 1)
 		}

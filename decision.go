@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/deepnoodle-ai/expr"
+	risor "github.com/deepnoodle-ai/risor/go/v3"
 )
 
 // KindDecision is the step kind of the jobs that answer decisions: the
@@ -43,40 +43,38 @@ type decisionCall struct {
 }
 
 // decisionFunctions answer decide and choose from the saved answers in
-// ctx. route puts them there; Load rejects the calls anywhere else.
-var decisionFunctions = map[string]any{
-	fnDecide: expr.Func(func(ctx context.Context, args []any) (any, error) {
-		return answer(ctx, fnDecide, args)
-	}),
-	fnChoose: expr.Func(func(ctx context.Context, args []any) (any, error) {
-		return answer(ctx, fnChoose, args)
-	}),
+// ctx. route puts them there; Load rejects the calls anywhere else. decide
+// is the probability of yes; choose is one of its options, so a switch on
+// it must handle each. risor.Func converts the arguments; the signatures
+// are written out, because choose's result has its options' type, which
+// Go cannot say, and neither is marked to fail (Go's error result would
+// mark it): only a mistake of the engine leaves a call without an answer.
+var decisionFunctions = []risor.Decl{
+	signature("(question: string, subject: any) => float", risor.Func(fnDecide,
+		func(ctx context.Context, question string, subject any) (any, error) {
+			return answer(ctx, fnDecide, question, subject, nil)
+		})),
+	signature("(question: string, subject: any, options: T[]) => T", risor.Func(fnChoose,
+		func(ctx context.Context, question string, subject any, options []string) (any, error) {
+			return answer(ctx, fnChoose, question, subject, options)
+		})),
+}
+
+// signature gives a function from risor.Func a signature in place of the
+// one derived from its Go type.
+func signature(sig string, f risor.Function) risor.Function {
+	f.Type = sig
+	return f
 }
 
 type answersKey struct{}
 
-func answer(ctx context.Context, fn string, args []any) (any, error) {
+func answer(ctx context.Context, fn, question string, subject any, options []string) (any, error) {
 	d, _ := ctx.Value(answersKey{}).(*decisionState)
 	if d == nil {
 		return nil, fmt.Errorf("%s can only be used in next: when or switch", fn)
 	}
-	want := 2
-	if fn == fnChoose {
-		want = 3
-	}
-	if len(args) != want {
-		return nil, fmt.Errorf("%s: got %d arguments, want %d", fn, len(args), want)
-	}
-	question, _ := args[0].(string)
-	var options []string
-	if fn == fnChoose {
-		list, _ := args[2].([]any)
-		for _, o := range list {
-			s, _ := o.(string)
-			options = append(options, s)
-		}
-	}
-	text, err := subjectText(args[1])
+	text, err := subjectText(subject)
 	if err != nil {
 		return nil, err
 	}
@@ -117,8 +115,8 @@ func (s *Step) compileDecisions(p *problems) {
 		if prog == nil {
 			return
 		}
-		for _, c := range prog.p.Calls(fnDecide, fnChoose) {
-			call, msg := newDecisionCall(c)
+		for _, c := range calls(prog.x, fnDecide, fnChoose) {
+			call, msg := newDecisionCall(prog.src, c)
 			if msg != "" {
 				p.add(s.Name, "%s: %s", where, msg)
 				continue
@@ -133,26 +131,26 @@ func (s *Step) compileDecisions(p *problems) {
 	}
 }
 
-func newDecisionCall(c expr.Call) (decisionCall, string) {
+func newDecisionCall(src string, c risor.CallSite) (decisionCall, string) {
 	switch {
 	case c.Name == fnDecide && len(c.Args) != 2:
 		return decisionCall{}, "decide takes (question, subject)"
 	case c.Name == fnChoose && len(c.Args) != 3:
 		return decisionCall{}, "choose takes (question, subject, options)"
-	case c.Bound:
+	case slices.Contains(c.Args, nil):
+		return decisionCall{}, c.Name + ": an argument cannot be a lambda"
+	case c.InLambda:
 		return decisionCall{}, c.Name +
 			" cannot be used inside map, filter or another list function"
 	}
 	call := decisionCall{fn: c.Name}
 
-	v, _ := c.Args[0].Literal()
-	call.question, _ = v.(string)
+	call.question, _ = c.Args[0].Analyze().Literal.(string)
 	if call.question == "" {
 		return decisionCall{}, c.Name + ": the question must be a string literal"
 	}
 	if c.Name == fnChoose {
-		v, _ := c.Args[2].Literal()
-		list, _ := v.([]any)
+		list, _ := c.Args[2].Analyze().Literal.([]any)
 		for _, o := range list {
 			s, ok := o.(string)
 			if !ok || s == "" || slices.Contains(call.options, s) {
@@ -166,10 +164,11 @@ func newDecisionCall(c expr.Call) (decisionCall, string) {
 				"choose: the options must be a list of at least two distinct, non-empty string literals"
 		}
 	}
-	if len(c.Args[1].Calls(fnDecide, fnChoose)) > 0 {
+	if len(calls(c.Args[1], fnDecide, fnChoose)) > 0 {
 		return decisionCall{}, c.Name + ": the subject cannot ask another decision"
 	}
-	call.subject = &program{src: c.Args[1].Source(), p: c.Args[1]}
+	// The argument's spans, which diagnostics carry, are in the whole text.
+	call.subject = &program{src: src, x: c.Args[1]}
 	return call, ""
 }
 

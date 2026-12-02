@@ -40,7 +40,7 @@ a row.**
 - **Scales to zero.** It works on Cloud Run with a scheduled endpoint or
   Cloud Tasks. Nothing needs to stay running between events.
 - **Only two dependencies:** the standard library and
-  [`expr`](https://github.com/deepnoodle-ai/expr).
+  [Risor](https://github.com/deepnoodle-ai/risor) v3 for expressions.
 
 ## How it works
 
@@ -221,6 +221,11 @@ effects. A retry keeps it, so a retried payment doesn't charge anyone twice.
   ideas
 
 ## Development
+
+Expressions are [Risor](https://github.com/deepnoodle-ai/risor) v3, the
+Go module `github.com/deepnoodle-ai/risor/go/v3`, fetched like any other
+dependency. To try an unreleased Risor change, add a local `replace` for
+that module; do not commit it.
 
 ```sh
 make test               # root module
