@@ -391,7 +391,7 @@ put them in parentheses. A conditional value inside an expression is
 ### Functions
 
 Risor's library: `len`, `string`, `int`, `float`, `bool`, `type`, `fail`,
-`abs`, `floor`, `ceil`, `round`, `min`, `max`, `range` and `fixed`, and
+`abs`, `floor`, `ceil`, `round`, `min`, `max`, `range`, `fixed` and `walk`, and
 methods on strings (`s.toUpperCase()`, `s.split(",")`, `s.startsWith("x")`,
 ...), lists (`xs.filter(x => x.ok)`, `xs.map(x => x.id)`,
 `xs.some(x => x.ok)`, `xs.every(...)`, `xs.find(...)`, `xs.count(...)`,
@@ -418,7 +418,7 @@ rejects a step named after:
 | --- | --- |
 | The globals Apply binds | `input`, `item`, `index`, `error`, `run` |
 | Risor's reserved words | `true`, `false`, `null`, `const`, `if`, `else`, `in`, `not`, `try`, `catch`, `match`, `as`, `is`, `nil`, `let`, `var`, `for`, `while`, `do`, `break`, `continue`, `return`, `function`, `throw`, `finally`, `import` |
-| Names of functions | Risor's library: `abs`, `bool`, `ceil`, `fail`, `fixed`, `float`, `floor`, `int`, `len`, `max`, `min`, `range`, `round`, `string`, `type`; the engine's: `concat`, `decide`, `choose` |
+| Names of functions | Risor's library: `abs`, `bool`, `ceil`, `fail`, `fixed`, `float`, `floor`, `int`, `len`, `max`, `min`, `range`, `round`, `string`, `type`, `walk`; the engine's: `concat`, `decide`, `choose` |
 
 A step named like a function would hide it in every expression. Load's
 message says which group the name is in. The library's names are the ones
@@ -431,8 +431,8 @@ stand (`input.match`, `a.type`).
 
 Moving from expr: `const`, `else`, `in`, `not`, `catch`, `match`, `as`,
 `is`, `let`, `var`, `for`, `while`, `do`, `break`, `continue`, `return`,
-`function`, `throw`, `finally`, `import`, `null`, `fail`, `fixed`, `range`
-and `type` are newly rejected. `it` and expr's own functions (`split`,
+`function`, `throw`, `finally`, `import`, `null`, `fail`, `fixed`, `range`,
+`type` and `walk` are newly rejected. `it` and expr's own functions (`split`,
 `upper`, `filter`, `map`, `count`, `coalesce`, ...) are no longer reserved.
 
 ## Paths and joins

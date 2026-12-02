@@ -1,4 +1,4 @@
 github.com/deepnoodle-ai/decide v0.4.0 h1:w6ie3jxPj0BTHQDqcmPuAIq31tNkQzM7G1EHB1zDdqI=
 github.com/deepnoodle-ai/decide v0.4.0/go.mod h1:1ipa8271yR+qXkjZ7gOyIZptnUOhYpdjp9vvObc/Lj4=
-github.com/deepnoodle-ai/risor/go/v3 v3.0.0-rc.2 h1:+HgaaSlzSlNacNIaEPDF5mGlz7lhFNbc/dCQT8ta7e0=
-github.com/deepnoodle-ai/risor/go/v3 v3.0.0-rc.2/go.mod h1:B+ot700yblZynZyEdPM5aWpEBdQtsVQvykWg9FoImpI=
+github.com/deepnoodle-ai/risor/go/v3 v3.0.0-rc.3 h1:IcpJGevPNONLDLNdaaK/NRKpa0RuYA7myhrsCfAvWv0=
+github.com/deepnoodle-ai/risor/go/v3 v3.0.0-rc.3/go.mod h1:B+ot700yblZynZyEdPM5aWpEBdQtsVQvykWg9FoImpI=

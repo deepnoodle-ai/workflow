@@ -277,7 +277,7 @@ Step keys:
   nil, let, var, for, while, do, break, continue, return, function, throw,
   finally, import); function names (Risor's library: abs, bool, ceil,
   fail, fixed, float, floor, int, len, max, min, range, round, string,
-  type; the engine's: concat, decide, choose). Only step names are
+  type, walk; the engine's: concat, decide, choose). Only step names are
   checked: input properties, output names and fields may be any string.
 - description: text for people; not passed in Command.Config
 - exactly one kind key: a host kind ("agent": "reviewer", "action": "x") or

@@ -77,7 +77,7 @@ func TestReservedNames(t *testing.T) {
 
 	// Risor's reserved words and the library's functions, as documented in
 	// definitions.md; expr's own function names are free.
-	for _, name := range []string{"null", "match", "in", "for", "return", "is", "fail", "type", "range", "concat"} {
+	for _, name := range []string{"null", "match", "in", "for", "return", "is", "fail", "type", "range", "walk", "concat"} {
 		require.Contains(t, problemsFor(t, `{"steps": [{"name": "`+name+`", "action": "x"}]}`, testKinds),
 			name+": name is reserved", name)
 	}
