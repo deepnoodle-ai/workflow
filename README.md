@@ -235,3 +235,9 @@ make test-sqlite        # sqlite module, on modernc.org/sqlite
 make test-sqlite-mattn  # sqlite module on mattn/go-sqlite3 too; needs cgo
 make test-all           # root, postgres, sqlite and the parity check, plus go vet
 ```
+
+## Who uses it
+
+[Mobius](https://mobiusops.com) runs its workflows on this library: AI steps, fixed
+steps, and approvals from a person. Both are built by
+[Deep Noodle](https://deepnoodle.ai).
